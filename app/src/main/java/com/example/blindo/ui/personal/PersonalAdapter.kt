@@ -8,6 +8,9 @@ import com.example.blindo.R
 import com.example.blindo.data.model.Personal
 import com.example.blindo.databinding.ItemPersonalBinding
 
+/**
+ * Adaptador de la lista de personal: dibuja avatar con iniciales, nombre, gafete y rol (Operador/Supervisor).
+ */
 class PersonalAdapter(
     private var listaPersonal: List<Personal>,
     private val onItemClick: (Personal) -> Unit

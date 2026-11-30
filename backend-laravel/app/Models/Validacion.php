@@ -4,6 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Modelo de validación de seguridad en piso.
+ * Cuando `activa` es true aparece en Taller; al finalizar (o bloquearse en ROJO) queda en Bitácora.
+ */
 class Validacion extends Model
 {
     protected $table = 'validaciones';

@@ -1,12 +1,17 @@
 package com.example.blindo.ui.resultado
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
+import android.view.ViewGroup
+import android.view.Window
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -19,22 +24,24 @@ import com.example.blindo.domain.DatosPermisoPdf
 import com.example.blindo.domain.PermisoPdfGenerator
 import com.example.blindo.ui.BlindoNotice
 import com.example.blindo.ui.PdfPreviewDialogHelper
-import com.example.blindo.ui.showExpanded
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.example.blindo.ui.SignaturePadView
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 
 /**
  * Muestra el resultado final del semáforo (VERDE, AMARILLO o ROJO),
- * permite previsualizar/compartir el Permiso STPS en PDF y guarda el registro en MySQL.
+ * permite firmar digitalmente en pantalla, previsualizar/compartir el Permiso STPS en PDF y guardar en MySQL.
  */
 class ResultadoSemaforoActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityResultadoBinding
     private var registroEnviado = false
+    private var firmaSupervisorPath: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +80,10 @@ class ResultadoSemaforoActivity : AppCompatActivity() {
 
         configurarUiSegunEstado(estado, mensaje)
 
+        binding.btnFirmarPermiso.setOnClickListener {
+            mostrarDialogFirmaDigital(supervisor, folio)
+        }
+
         binding.btnExportarPdf.setOnClickListener {
             val datosPdf = DatosPermisoPdf(
                 folio = folio,
@@ -86,7 +97,8 @@ class ResultadoSemaforoActivity : AppCompatActivity() {
                 turno = turno,
                 diagnostico = mensaje,
                 eppsVerificados = eppsNombres,
-                evidenciaPath = evidenciaPath
+                evidenciaPath = evidenciaPath,
+                firmaSupervisorPath = firmaSupervisorPath
             )
             generarYMostrarVistaPreviaPdf(datosPdf)
         }
@@ -171,9 +183,90 @@ class ResultadoSemaforoActivity : AppCompatActivity() {
                 validacionId = ordenGuardada.id,
                 folio = folio,
                 evidenciaPath = evidenciaPath,
-                eppsVerificados = eppsNombres
+                eppsVerificados = eppsNombres,
+                firmaSupervisorPath = firmaSupervisorPath
             )
         }.map { Unit }
+    }
+
+    // Abre un lienzo táctil flotante para capturar la firma autógrafa del supervisor y guardarla en PNG
+    private fun mostrarDialogFirmaDigital(supervisor: String, folio: String) {
+        val dialog = Dialog(this, R.style.Theme_Blindo_Dialog)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val view = layoutInflater.inflate(R.layout.dialog_firma_digital, null)
+        dialog.setContentView(view)
+
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setGravity(Gravity.CENTER)
+            val widthPx = (resources.displayMetrics.widthPixels * 0.94f).toInt()
+            setLayout(widthPx, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+
+        view.findViewById<TextView>(R.id.tvFirmaSupervisorSub).text =
+            "Supervisor: $supervisor"
+
+        val pad = view.findViewById<SignaturePadView>(R.id.signaturePadView)
+        val btnLimpiar = view.findViewById<MaterialButton>(R.id.btnLimpiarFirma)
+        val btnGuardar = view.findViewById<MaterialButton>(R.id.btnGuardarFirma)
+        val btnCancelar = view.findViewById<MaterialButton>(R.id.btnCancelarFirma)
+
+        btnLimpiar.setOnClickListener { pad.limpiar() }
+        btnCancelar.setOnClickListener { dialog.dismiss() }
+
+        btnGuardar.setOnClickListener {
+            if (!pad.tieneFirma()) {
+                BlindoNotice.alerta(
+                    this,
+                    "Firma vacía",
+                    "Traza tu firma en el recuadro blanco antes de guardar.",
+                    window = dialog.window
+                )
+                return@setOnClickListener
+            }
+
+            val bmp = pad.exportarBitmapTransparente()
+            if (bmp == null) {
+                BlindoNotice.error(this, "No se pudo capturar", "Intenta trazar tu firma nuevamente.", window = dialog.window)
+                return@setOnClickListener
+            }
+
+            lifecycleScope.launch {
+                val savedPath = withContext(Dispatchers.IO) {
+                    try {
+                        val dir = File(filesDir, "firmas").apply { mkdirs() }
+                        val outFile = File(dir, "firma_${folio}_${UUID.randomUUID().toString().take(4)}.png")
+                        FileOutputStream(outFile).use { fos ->
+                            bmp.compress(Bitmap.CompressFormat.PNG, 100, fos)
+                        }
+                        outFile.absolutePath
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+
+                if (savedPath != null) {
+                    firmaSupervisorPath = savedPath
+                    val green = ContextCompat.getColor(this@ResultadoSemaforoActivity, R.color.status_green)
+                    binding.ivPreviewFirma.setImageBitmap(bmp)
+                    binding.ivPreviewFirma.visibility = View.VISIBLE
+                    binding.tvEstadoFirma.text = "Firma digital capturada · Se incrustará en el PDF"
+                    binding.tvEstadoFirma.setTextColor(green)
+                    binding.cardFirmaDigital.strokeColor = green
+                    binding.btnFirmarPermiso.text = "Cambiar"
+                    dialog.dismiss()
+                    BlindoNotice.exito(
+                        this@ResultadoSemaforoActivity,
+                        "Firma guardada",
+                        "Tu firma digital ya aparecerá en el Permiso de Trabajo PDF."
+                    )
+                } else {
+                    BlindoNotice.error(this@ResultadoSemaforoActivity, "Error al guardar", "No se pudo guardar la imagen de firma.", window = dialog.window)
+                }
+            }
+        }
+
+        dialog.show()
     }
 
     private fun generarYMostrarVistaPreviaPdf(datos: DatosPermisoPdf) {

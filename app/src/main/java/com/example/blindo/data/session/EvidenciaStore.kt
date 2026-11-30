@@ -6,11 +6,12 @@ import java.io.File
 data class EvidenciaGuardada(
     val folio: String,
     val evidenciaPath: String?,
-    val eppsVerificados: List<String>
+    val eppsVerificados: List<String>,
+    val firmaSupervisorPath: String? = null
 )
 
 /**
- * Asocia localmente la fotografía de evidencia, el folio STPS y los EPP verificados
+ * Asocia localmente la fotografía de evidencia, la firma digital del supervisor, el folio STPS y los EPP verificados
  * al ID de cada validación registrada en MySQL para poder reabrir su PDF desde Taller o Bitácora.
  */
 object EvidenciaStore {
@@ -26,12 +27,14 @@ object EvidenciaStore {
         validacionId: String,
         folio: String,
         evidenciaPath: String?,
-        eppsVerificados: List<String>
+        eppsVerificados: List<String>,
+        firmaSupervisorPath: String? = null
     ) {
         prefs(context).edit()
             .putString("folio_$validacionId", folio)
             .putString("foto_$validacionId", evidenciaPath ?: "")
             .putString("epps_$validacionId", eppsVerificados.joinToString(SEP))
+            .putString("firma_$validacionId", firmaSupervisorPath ?: "")
             .apply()
     }
 
@@ -40,14 +43,17 @@ object EvidenciaStore {
         val folio = p.getString("folio_$validacionId", null)
         val fotoRaw = p.getString("foto_$validacionId", "")?.takeIf { it.isNotBlank() }
         val fotoValida = fotoRaw?.takeIf { File(it).exists() }
+        val firmaRaw = p.getString("firma_$validacionId", "")?.takeIf { it.isNotBlank() }
+        val firmaValida = firmaRaw?.takeIf { File(it).exists() }
         val eppsRaw = p.getString("epps_$validacionId", "").orEmpty()
         val epps = if (eppsRaw.isBlank()) emptyList() else eppsRaw.split(SEP).filter { it.isNotBlank() }
 
-        if (folio == null && fotoValida == null && epps.isEmpty()) return null
+        if (folio == null && fotoValida == null && firmaValida == null && epps.isEmpty()) return null
         return EvidenciaGuardada(
             folio = folio ?: "PTW-${validacionId.padStart(4, '0')}",
             evidenciaPath = fotoValida,
-            eppsVerificados = epps
+            eppsVerificados = epps,
+            firmaSupervisorPath = firmaValida
         )
     }
 

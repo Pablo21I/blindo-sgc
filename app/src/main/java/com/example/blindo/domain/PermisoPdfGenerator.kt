@@ -23,6 +23,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Datos necesarios para construir el Permiso de Trabajo Seguro en PDF
+ * (incluye diagnóstico, lista de EPP verificados, foto de evidencia y firma del supervisor).
+ */
 data class DatosPermisoPdf(
     val folio: String,
     val estado: String, // "VERDE", "AMARILLO", "ROJO"
@@ -36,6 +40,7 @@ data class DatosPermisoPdf(
     val diagnostico: String,
     val eppsVerificados: List<String> = emptyList(),
     val evidenciaPath: String? = null,
+    val firmaSupervisorPath: String? = null,
     val fechaMillis: Long = System.currentTimeMillis()
 )
 
@@ -343,16 +348,34 @@ object PermisoPdfGenerator {
         }
 
         // =====================================================================
-        // SECCIÓN DE FIRMAS (CON AJUSTE MULTILÍNEA — NUNCA RECORTA NOMBRES LARGOS)
+        // SECCIÓN DE FIRMAS (CON FIRMA DIGITAL TÁCTIL Y AJUSTE MULTILÍNEA)
         // =====================================================================
-        val sigBoxTop = 716f
-        val sigBoxH = 82f
+        val sigBoxTop = 702f
+        val sigBoxH = 96f
         val sigColW = contentW / 2f
 
         canvas.drawRect(m, sigBoxTop, m + sigColW, sigBoxTop + sigBoxH, borderThin)
         canvas.drawRect(m + sigColW, sigBoxTop, m + contentW, sigBoxTop + sigBoxH, borderThin)
 
-        val lineY = sigBoxTop + 34f
+        val lineY = sigBoxTop + 48f
+
+        // Incrusta la firma autógrafa del supervisor justo encima de la línea si fue trazada
+        val firmaFile = datos.firmaSupervisorPath?.let { File(it) }?.takeIf { it.exists() }
+        if (firmaFile != null) {
+            val firmaBmp = BitmapFactory.decodeFile(firmaFile.absolutePath)
+            if (firmaBmp != null) {
+                val maxW = sigColW - 44f
+                val maxH = 42f
+                val ratio = minOf(maxW / firmaBmp.width.toFloat(), maxH / firmaBmp.height.toFloat())
+                val drawW = firmaBmp.width * ratio
+                val drawH = firmaBmp.height * ratio
+                val leftX = m + (sigColW - drawW) / 2f
+                val topY = lineY - drawH - 2f
+                canvas.drawBitmap(firmaBmp, null, RectF(leftX, topY, leftX + drawW, topY + drawH), Paint(Paint.FILTER_BITMAP_FLAG))
+                firmaBmp.recycle()
+            }
+        }
+
         canvas.drawLine(m + 24f, lineY, m + sigColW - 24f, lineY, borderHeavy)
         canvas.drawLine(m + sigColW + 24f, lineY, m + contentW - 24f, lineY, borderHeavy)
 

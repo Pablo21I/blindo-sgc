@@ -1,7 +1,6 @@
 package com.example.blindo.ui.validacion
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +10,10 @@ import com.example.blindo.R
 import com.example.blindo.data.model.Epp
 import com.example.blindo.databinding.ItemEppCheckboxBinding
 
+/**
+ * Adaptador del checklist de EPP dentro del formulario de validación.
+ * Permite marcar qué equipos trae el operador y resalta los obligatorios.
+ */
 class EppAdapter(
     private var items: List<Pair<Epp, Boolean>>,
     private val onCheckedChange: (Epp, Boolean) -> Unit

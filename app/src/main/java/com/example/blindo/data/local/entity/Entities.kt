@@ -3,24 +3,13 @@ package com.example.blindo.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "usuarios")
-data class UsuarioEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val nombre: String,
-    val numeroEmpleado: String,
-    val passwordHash: String,
-    val rol: String // "ADMIN" o "SUPERVISOR"
-)
+/**
+ * Entidades locales (Room) usadas únicamente para los catálogos normativos STPS
+ * que no cambian por sesión: trabajos de riesgo, catálogo base de EPP, reglas y zonas.
+ * Los datos operativos (usuarios, personal, entregas de EPP y validaciones) viven en MySQL vía Laravel.
+ */
 
-@Entity(tableName = "personal")
-data class PersonalEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val nombre: String,
-    val rol: String, // "OPERADOR" o "SUPERVISOR"
-    val numeroEmpleado: String,
-    val activo: Boolean = true
-)
-
+/** Catálogo de tareas de riesgo industrial con su norma STPS y categoría SIMOPS. */
 @Entity(tableName = "trabajos")
 data class TrabajoEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -30,6 +19,7 @@ data class TrabajoEntity(
     val categoriaRiesgo: String = "GENERAL"
 )
 
+/** Catálogo base de Equipos de Protección Personal (EPP) y su vida útil estándar en meses. */
 @Entity(tableName = "epp")
 data class EppEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -37,6 +27,7 @@ data class EppEntity(
     val vidaUtilMeses: Int = 12
 )
 
+/** Relación entre cada trabajo y los EPP obligatorios o recomendados que exige. */
 @Entity(tableName = "reglas_trabajo_epp")
 data class ReglaTrabajoEppEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -45,41 +36,7 @@ data class ReglaTrabajoEppEntity(
     val esObligatorio: Boolean
 )
 
-@Entity(tableName = "ordenes_activas")
-data class OrdenActivaEntity(
-    @PrimaryKey val id: String,
-    val personalId: Int = 0,
-    val trabajador: String,
-    val supervisor: String = "No especificado",
-    val turno: String = "Matutino",
-    val zona: String,
-    val trabajoId: Int,
-    val nombreTrabajo: String,
-    val estado: String,
-    val notas: String = ""
-)
-
-@Entity(tableName = "bitacora_auditoria")
-data class RegistroAuditoriaEntity(
-    @PrimaryKey val id: String,
-    val fechaHora: Long,
-    val trabajador: String,
-    val supervisor: String = "No especificado",
-    val zona: String,
-    val trabajo: String,
-    val resultado: String,
-    val motivo: String
-)
-
-@Entity(tableName = "asignaciones_epp")
-data class AsignacionEppEntity(
-    @PrimaryKey val id: String,
-    val personalId: Int,
-    val eppId: Int,
-    val fechaEntregaMillis: Long,
-    val vidaUtilMesesAsignada: Int
-)
-
+/** Zonas físicas de la planta disponibles al validar un trabajo. */
 @Entity(tableName = "zonas")
 data class ZonaEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,

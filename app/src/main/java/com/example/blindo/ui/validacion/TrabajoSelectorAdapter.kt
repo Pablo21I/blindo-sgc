@@ -1,7 +1,5 @@
 package com.example.blindo.ui.validacion
 
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -10,6 +8,9 @@ import com.example.blindo.R
 import com.example.blindo.data.model.Trabajo
 import com.example.blindo.databinding.ItemTrabajoSelectorBinding
 
+/**
+ * Selector horizontal de tareas de alto riesgo en el formulario de validación.
+ */
 class TrabajoSelectorAdapter(
     private val trabajos: List<Trabajo>,
     private val onTrabajoSelected: (Trabajo) -> Unit
@@ -24,7 +25,7 @@ class TrabajoSelectorAdapter(
             binding.tvNombreTrabajo.text = trabajo.nombre
             binding.tvNorma.text = trabajo.norma
 
-            // Set Task Icon
+            // Icono según el tipo de tarea
             val iconRes = when (trabajo.id) {
                 1 -> R.drawable.ic_task_welding
                 2 -> R.drawable.ic_task_painting

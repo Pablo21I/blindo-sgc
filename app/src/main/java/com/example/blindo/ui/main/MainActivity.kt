@@ -12,7 +12,6 @@ import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -47,8 +46,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.Dispatchers
@@ -606,7 +603,8 @@ class MainActivity : AppCompatActivity() {
                         turno = orden.turno,
                         diagnostico = dialogBinding.etDialogNotas.text.toString().trim().ifEmpty { "Orden verificada bajo norma STPS." },
                         eppsVerificados = epps,
-                        evidenciaPath = evidencia?.evidenciaPath
+                        evidenciaPath = evidencia?.evidenciaPath,
+                        firmaSupervisorPath = evidencia?.firmaSupervisorPath
                     )
                     dialog.dismiss()
                     mostrarVistaPreviaPdf(datosPdf)
@@ -688,6 +686,7 @@ class MainActivity : AppCompatActivity() {
                 diagnostico = registro.motivo.ifBlank { "Registro de auditoría SGC." },
                 eppsVerificados = epps,
                 evidenciaPath = evidencia?.evidenciaPath,
+                firmaSupervisorPath = evidencia?.firmaSupervisorPath,
                 fechaMillis = registro.fechaHora
             )
             mostrarVistaPreviaPdf(datosPdf)

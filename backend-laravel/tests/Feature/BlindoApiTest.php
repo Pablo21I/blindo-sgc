@@ -5,6 +5,10 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Prueba integral de la API Blindo: verifica autenticación con Sanctum,
+ * operaciones CRUD (Personal, EPP y Validaciones) y respuestas HTTP 401/422.
+ */
 class BlindoApiTest extends TestCase
 {
     use RefreshDatabase;

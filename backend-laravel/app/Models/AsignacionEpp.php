@@ -4,6 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Modelo de entrega de Equipo de Protección Personal (EPP) a un trabajador,
+ * con su fecha de entrega y vida útil asignada en meses.
+ */
 class AsignacionEpp extends Model
 {
     protected $fillable = [

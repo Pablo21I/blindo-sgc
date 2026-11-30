@@ -10,7 +10,8 @@ Aplicación móvil Android (**Kotlin + Retrofit 2 + OkHttp Interceptor + Room**)
 Blindo/
 ├── app/                          # Aplicación Android (Kotlin, ViewBinding, Material 3, Retrofit + OkHttp)
 ├── backend-laravel/              # API RESTful en Laravel 12 + Laravel Sanctum + Migraciones MySQL
-├── DOCUMENTACION_BLINDO_SGC.html # Documentación técnica imprimible a PDF (diagrama arquitectónico y retos)
+├── DOCUMENTACION_BLINDO_SGC.pdf  # Documentación técnica del proyecto (arquitectura, BD y pruebas)
+├── DOCUMENTACION_BLINDO_SGC.html # Fuente HTML de la documentación técnica
 └── README.md
 ```
 
@@ -29,14 +30,14 @@ Blindo/
   - `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`
   - `GET / POST / PUT / DELETE /api/personal`
   - `GET / POST / PUT / DELETE /api/asignaciones-epp`
-  - `GET / POST / PUT / DELETE /api/validaciones` y `PUT /api/validaciones/{id}/finalizar`
+  - `GET / POST / PUT / DELETE /api/validaciones` (finalización mediante `PUT /api/validaciones/{id}` con `activa = false`)
 - **Pruebas automatizadas**: `tests/Feature/BlindoApiTest.php` valida flujo completo Sanctum, CRUD y códigos HTTP `401` / `422`.
 
 ### Aplicación Móvil Android (`app/`)
 - **Autenticación persistente**: `SessionManager` guarda el token Sanctum en `SharedPreferences` y `AuthInterceptor` inyecta automáticamente `Authorization: Bearer <token>` y `Accept: application/json` en cada petición Retrofit.
 - **Operaciones CRUD en tiempo real**: Gestión de Personal, Asignación/Renovación de EPP, Validación de Seguridad (Semáforo Verde/Amarillo/Rojo), Órdenes Activas y Bitácora contra MySQL.
 - **Manejo de errores robusto (`ApiErrorParser`)**: Sin crasheos ante caídas de servidor, timeouts, credenciales inválidas (`401`) o errores de validación por campo (`422`).
-- **Evidencia fotográfica y Permisos PDF STPS**: Captura desde cámara/galería visible en Bitácora e incrustada en el permiso PDF generado de forma nativa con `PdfDocument`.
+- **Firma digital táctil, evidencia fotográfica y Permisos PDF STPS**: Captura de firma autógrafa en pantalla (`SignaturePadView`) y fotografía desde cámara/galería incrustadas en el permiso PDF estilo ISO-9001 generado con `PdfDocument`.
 
 ---
 

@@ -7,6 +7,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * Modelo de cuenta de acceso (Supervisor o Admin SGC).
+ * Usa Laravel Sanctum para emitir tokens Bearer y cifra la contraseña automáticamente.
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;

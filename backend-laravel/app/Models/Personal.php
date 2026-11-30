@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Modelo de trabajador registrado en la plantilla de planta (Operador o Supervisor).
+ */
 class Personal extends Model
 {
     protected $fillable = [

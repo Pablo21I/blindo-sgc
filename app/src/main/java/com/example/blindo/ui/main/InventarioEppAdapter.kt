@@ -12,6 +12,10 @@ import com.example.blindo.databinding.ItemCaducidadEppBinding
 import com.example.blindo.domain.EppDateUtils
 import com.example.blindo.domain.EstadoEpp
 
+/**
+ * Adaptador de la pestaña EPP: muestra cada equipo asignado, su vigencia (vigente, por vencer o caducado)
+ * y el botón rápido para renovar.
+ */
 class InventarioEppAdapter(
     private var items: List<AsignacionEppDetalle>,
     private val onItemClick: (AsignacionEppDetalle) -> Unit,

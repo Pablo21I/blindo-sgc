@@ -1,7 +1,6 @@
 package com.example.blindo.ui.main
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -10,6 +9,10 @@ import com.example.blindo.R
 import com.example.blindo.data.model.OrdenActiva
 import com.example.blindo.databinding.ItemOrdenActivaBinding
 
+/**
+ * Adaptador de órdenes activas en la pestaña Taller.
+ * Muestra el semáforo de cada tarea en curso, su zona y el botón para finalizarla.
+ */
 class OrdenesAdapter(
     private var ordenes: List<OrdenActiva>,
     private val onItemClick: (OrdenActiva) -> Unit,
